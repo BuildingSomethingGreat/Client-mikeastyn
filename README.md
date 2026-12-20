@@ -34,7 +34,7 @@ Set `VITE_SITE_URL` (or rely on Netlify's `URL`) at build time. It fills the can
 
 **Add or change a song:** edit `src/data/tracks.js`. For full-length audio set `src` to the file and `previewLength` to `null`.
 
-**Turn on a Buy button:** set that track's `buy.url` to the product link. Until then the button opens the "Music coming soon" modal. `buy.available: false` hides the button.
+**The album and Buy buttons:** the album *I Know Who I Am* is sold on Gumroad. Its details (price, link, track list, cover) live in `album` in `src/data/tracks.js`. A song with `buy.albumTrack` shows a Buy now button that opens the album sheet with that track marked; a song with its own `buy.url` goes straight to that product; `buy.available: false` hides the button. Every click through to the checkout is counted as an album checkout on `/admin/`.
 
 **Add lyrics:** fill the track's `lyrics`:
 

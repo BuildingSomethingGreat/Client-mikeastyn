@@ -1,5 +1,5 @@
 /* Player chrome shared by every page: transport buttons, scrub bars, the mini
-   player, the full-screen lyrics view, the Buy modal and the page wipe. */
+   player, the full-screen lyrics view, the album sheet and the page wipe. */
 
 /* ───────── Controls ───────── */
 
@@ -708,7 +708,7 @@ html.has-player main {
   }
 }
 
-/* ───────── Buy modal: Gumroad's own look, so it reads as theirs ───────── */
+/* ───────── Album sheet (always the dark room) ───────── */
 
 .modal {
   position: fixed;
@@ -722,159 +722,273 @@ html.has-player main {
 .modal__scrim {
   position: absolute;
   inset: 0;
-  background: rgba(0, 0, 0, 0.62);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  background: rgba(0, 0, 0, 0.66);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   opacity: 0;
-  transition: opacity 0.4s;
+  transition: opacity 0.45s;
 }
 
 .modal.is-open .modal__scrim {
   opacity: 1;
 }
 
-.gum {
+.alb {
+  --ink: #f4f3f0;
+  --ink-2: rgba(244, 243, 240, 0.62);
+  --ink-3: rgba(244, 243, 240, 0.32);
+  --line: rgba(244, 243, 240, 0.14);
+  --bg: #070707;
+  /* The cover stays square at the card's full height; the details scroll beside it. */
+  --h: min(600px, calc(100svh - 40px), 56vw);
   position: relative;
-  width: min(540px, 100%);
-  padding: clamp(22px, 4vw, 34px);
-  background: #ff90e8;
-  color: #000;
-  border: 2px solid #000;
-  border-radius: 6px;
-  box-shadow: 8px 8px 0 #000;
-  font-family: var(--font-sans);
+  display: grid;
+  grid-template-columns: var(--h) minmax(0, 1fr);
+  width: min(calc(var(--h) + 440px), 100%);
+  height: var(--h);
+  overflow: hidden;
+  background: #070707;
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--line), 0 40px 120px -30px rgba(0, 0, 0, 0.8);
   opacity: 0;
-  translate: 0 24px;
-  scale: 0.97;
-  transition: opacity 0.4s, translate 0.6s cubic-bezier(0.22, 1, 0.36, 1), scale 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  translate: 0 28px;
+  scale: 0.98;
+  transition: opacity 0.45s, translate 0.7s cubic-bezier(0.22, 1, 0.36, 1), scale 0.7s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.modal.is-open .gum {
+.modal.is-open .alb {
   opacity: 1;
   translate: 0 0;
   scale: 1;
 }
 
-.gum__x {
+.alb__art {
+  position: relative;
+  height: 100%;
+  background: #000;
+}
+
+.alb__art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.alb__art::after {
+  content: '';
   position: absolute;
-  top: 14px;
-  right: 14px;
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  border: 2px solid #000;
-  border-radius: 50%;
-  background: #fff;
-  transition: translate 0.2s, box-shadow 0.2s;
+  inset: auto 0 0 0;
+  height: 30%;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.45), transparent);
+  pointer-events: none;
 }
 
-.gum__x svg {
-  width: 14px;
-  height: 14px;
-  fill: #000;
-}
-
-.gum__brand {
+.alb__body {
   display: flex;
-  align-items: baseline;
+  flex-direction: column;
   gap: 10px;
+  min-height: 0;
+  padding: clamp(24px, 3vw, 40px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.alb__body .tag {
+  color: var(--ink-2);
+}
+
+.alb__title {
+  margin-top: 6px;
+  padding-right: 40px;
+  font-family: var(--font-display);
+  font-stretch: 125%;
+  font-variation-settings: 'wdth' 125;
+  font-weight: 800;
+  font-size: clamp(30px, 3.6vw, 50px);
+  line-height: 0.9;
+  letter-spacing: -0.045em;
+  text-transform: uppercase;
+}
+
+.alb__by {
   font-family: var(--font-mono);
   font-size: 11px;
   letter-spacing: 0.04em;
   text-transform: uppercase;
+  color: var(--ink-2);
 }
 
-.gum__brand b {
-  font-family: var(--font-display);
-  font-stretch: 100%;
-  font-variation-settings: 'wdth' 100;
-  font-size: 26px;
-  font-weight: 800;
-  letter-spacing: -0.05em;
-  text-transform: lowercase;
-  line-height: 1;
-}
-
-.gum__body {
-  display: grid;
-  grid-template-columns: 112px 1fr;
-  gap: 20px;
-  align-items: center;
-  margin: 22px 0 26px;
-}
-
-.gum__art {
-  width: 112px;
-  height: 112px;
-  object-fit: cover;
-  border: 2px solid #000;
-  border-radius: 4px;
-  background: #fff;
-}
-
-.gum__title {
-  font-size: clamp(26px, 5vw, 36px);
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: -0.035em;
-}
-
-.gum__text {
-  margin-top: 12px;
-  font-size: 15px;
+.alb__context {
+  margin-top: 6px;
+  padding-left: 12px;
+  border-left: 2px solid var(--red);
+  font-size: 14px;
   line-height: 1.45;
 }
 
-.gum__row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
+.alb__buy {
+  display: grid;
+  gap: 10px;
+  margin: 14px 0 6px;
 }
 
-.gum__btn {
-  flex: 1 1 auto;
-  padding: 15px 18px;
-  border: 2px solid #000;
-  border-radius: 4px;
-  background: #000;
-  color: #fff;
+.alb__cta {
+  justify-content: flex-start;
+  gap: 14px;
+  padding: 18px 18px 18px 20px;
+  font-size: 12px;
+}
+
+.alb__cta b {
+  margin-left: auto;
+  font-family: var(--font-sans);
   font-size: 15px;
-  font-weight: 550;
-  text-align: center;
-  line-height: 1;
-  transition: translate 0.2s, box-shadow 0.2s;
+  font-weight: 650;
+  letter-spacing: -0.02em;
 }
 
-.gum__btn .ico {
-  width: 11px;
-  height: 11px;
-  margin-left: 4px;
-  vertical-align: 0;
+.alb__cta .ico {
+  width: 12px;
+  height: 12px;
 }
 
-.gum__btn--ghost {
-  background: #fff;
-  color: #000;
+.alb__fine {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+/* Gumroad's wordmark, set as text: lowercase, heavy, tight. */
+.alb__gum {
+  font-family: var(--font-display);
+  font-stretch: 100%;
+  font-variation-settings: 'wdth' 100;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  text-transform: lowercase;
+  color: var(--ink);
+}
+
+.alb__list {
+  display: grid;
+  margin-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+.alb__list li {
+  display: grid;
+  grid-template-columns: 30px 1fr;
+  gap: 8px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--ink-2);
+  transition: color 0.3s;
+}
+
+.alb__n {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-3);
+  padding-top: 1px;
+}
+
+.alb__t small {
+  display: block;
+  font-size: 11px;
+  color: var(--ink-3);
+}
+
+.alb__list li.is-marked {
+  color: var(--ink);
+}
+
+.alb__list li.is-marked .alb__n {
+  color: var(--red);
+}
+
+.alb__list li.is-marked .alb__t {
+  font-weight: 600;
+}
+
+.alb__more {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin-top: 10px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.alb__x {
+  position: absolute;
+  z-index: 2;
+  top: 16px;
+  right: 16px;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: rgba(7, 7, 7, 0.6);
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--ink);
+  transition: background 0.3s, color 0.3s;
+}
+
+.alb__x svg {
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
 }
 
 @media (hover: hover) {
-  .gum__btn:hover,
-  .gum__x:hover {
-    translate: -3px -3px;
-    box-shadow: 3px 3px 0 #000;
+  .alb__x:hover {
+    background: var(--ink);
+    color: #070707;
   }
 }
 
-@media (max-width: 480px) {
-  .gum__body {
-    grid-template-columns: 84px 1fr;
-    gap: 14px;
+@media (max-width: 760px) {
+  .modal {
+    padding: 0;
+    align-items: end;
   }
 
-  .gum__art {
-    width: 84px;
-    height: 84px;
+  /* On a phone the sheet rises from the bottom and scrolls as one. */
+  .alb {
+    grid-template-columns: 1fr;
+    width: 100%;
+    height: auto;
+    max-height: 92svh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    translate: 0 40px;
+  }
+
+  .alb__art {
+    height: auto;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+  }
+
+  .alb__art img {
+    object-position: 50% 40%;
+  }
+
+  .alb__body {
+    overflow: visible;
+    padding-bottom: 32px;
   }
 }
 
@@ -898,7 +1012,7 @@ html.overlay-open body {
   .lyr__lines,
   .lyr__lines li,
   .lyr,
-  .gum,
+  .alb,
   .mini {
     transition-duration: 0.01s;
   }

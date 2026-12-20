@@ -51,7 +51,7 @@ export const supabaseStore = {
     return get(
       'daily_track_stats',
       `select=day,track_id,plays,listeners,completes,listen_seconds,skips,buy_clicks,lyrics_opens` +
-        `&day=gte.${from}&day=lte.${to}&order=day.asc&limit=${n}`,
+        `&day=gte.${from}&day=lte.${to}&order=day.desc&limit=${n}`, // newest first, so a cap trims the oldest days
     );
   },
 
@@ -59,7 +59,7 @@ export const supabaseStore = {
     const n = clamp(limit, 1, LIMITS.MAX_DAYS * 2);
     return get(
       'daily_site_stats',
-      `select=day,visitors,sessions,page_views&day=gte.${from}&day=lte.${to}&order=day.asc&limit=${n}`,
+      `select=day,visitors,sessions,page_views&day=gte.${from}&day=lte.${to}&order=day.desc&limit=${n}`,
     );
   },
 

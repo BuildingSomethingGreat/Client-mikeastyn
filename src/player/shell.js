@@ -7,11 +7,13 @@
 //   data-pl-action="…"         toggle | next | prev | shuffle | repeat | mute | close
 //   data-pl-seek               a bar you can click or drag to scrub
 //   data-pl-title|artist|credit|time|left|art|progress|volume   live slots
-//   data-buy[="id"]            Buy Now (opens the store link, or the coming-soon modal)
+//   data-buy[="id"]            Buy now: the album sheet with that song marked (or the song's own store link)
+//   data-album                 open the album sheet
+//   data-gumroad[="id"]        a real link to the Gumroad checkout; counted as a buy click
 //   data-lyrics                open the lyrics view
 
 import * as engine from './engine.js';
-import { tracks, trackById, byline, fmtTime } from '../data/tracks.js';
+import { tracks, album, trackById, byline, fmtTime } from '../data/tracks.js';
 import { track as log, EVENTS } from '../analytics/track.js';
 
 const icon = (d, extra = '') => `<svg viewBox="0 0 24 24" aria-hidden="true" ${extra}>${d}</svg>`;
@@ -85,21 +87,27 @@ const SHELL = `
   </footer>
 </section>
 
-<div class="modal" data-modal role="dialog" aria-modal="true" aria-labelledby="gum-title" hidden>
+<div class="modal" data-modal role="dialog" aria-modal="true" aria-labelledby="alb-title" hidden>
   <div class="modal__scrim" data-close></div>
-  <div class="gum" data-modal-card>
-    <button type="button" class="gum__x" data-close aria-label="Close">${ICONS.close}</button>
-    <p class="gum__brand"><span>Sold through</span><b>gumroad</b></p>
-    <div class="gum__body">
-      <img class="gum__art" data-buy-art alt="" width="120" height="120" />
-      <div>
-        <h2 class="gum__title" id="gum-title">Music coming soon.</h2>
-        <p class="gum__text">“<span data-buy-title></span>” will be available to buy and download here shortly. Until then, you can stream it in full.</p>
+  <div class="alb" data-modal-card data-lenis-prevent>
+    <button type="button" class="alb__x" data-close aria-label="Close">${ICONS.close}</button>
+    <div class="alb__art"><img data-alb-art alt="" width="900" height="900" /></div>
+    <div class="alb__body">
+      <p class="tag">[ The album ]</p>
+      <h2 class="alb__title" id="alb-title" data-alb-title></h2>
+      <p class="alb__by" data-alb-by></p>
+      <p class="alb__context" data-alb-context hidden></p>
+      <div class="alb__buy">
+        <a class="cta alb__cta" data-alb-buy data-gumroad target="_blank" rel="noopener">
+          <span>Buy the album</span><b data-alb-price></b><i class="ico ico--ne" aria-hidden="true"></i>
+        </a>
+        <p class="alb__fine"><span data-alb-format></span> · Secure checkout by <b class="alb__gum">gumroad</b></p>
       </div>
-    </div>
-    <div class="gum__row">
-      <a class="gum__btn" data-buy-apple target="_blank" rel="noopener">Listen on Apple Music <i class="ico ico--ne" aria-hidden="true"></i></a>
-      <button type="button" class="gum__btn gum__btn--ghost" data-close>Got it</button>
+      <ol class="alb__list" data-alb-list></ol>
+      <p class="alb__more">
+        <a class="ulink" data-alb-apple target="_blank" rel="noopener">Apple Music <i class="ico ico--ne" aria-hidden="true"></i></a>
+        <span data-alb-stream></span>
+      </p>
     </div>
   </div>
 </div>`;
@@ -331,30 +339,78 @@ export function mountShell({ lenis } = {}) {
     requestAnimationFrame(() => followLyrics(engine.state.time, engine.state.duration));
   }
 
+  // The album sheet: filled once, then only the marked track and the source change.
+  const albList = modal.querySelector('[data-alb-list]');
+  modal.querySelector('[data-alb-art]').src = album.artLarge;
+  modal.querySelector('[data-alb-art]').alt = `${album.title} album cover`;
+  modal.querySelector('[data-alb-title]').textContent = album.title;
+  modal.querySelector('[data-alb-by]').textContent = `${album.artist} · ${album.tracks.length} songs · ${album.year}`;
+  modal.querySelector('[data-alb-price]').textContent = album.price;
+  modal.querySelector('[data-alb-format]').textContent = album.format;
+  modal.querySelector('[data-alb-buy]').href = album.buyUrl;
+  modal.querySelector('[data-alb-apple]').href = album.apple;
+  modal.querySelector('[data-alb-stream]').textContent = `Streaming everywhere ${album.streamingLabel}`;
+  album.tracks.forEach((t) => {
+    const li = document.createElement('li');
+    li.dataset.n = String(t.n);
+    const n = document.createElement('span');
+    n.className = 'alb__n';
+    n.textContent = String(t.n).padStart(2, '0');
+    const name = document.createElement('span');
+    name.className = 'alb__t';
+    name.textContent = t.title;
+    if (t.feat) {
+      const f = document.createElement('small');
+      f.textContent = `feat. ${t.feat}`;
+      name.append(f);
+    }
+    li.append(n, name);
+    albList.append(li);
+  });
+
+  function openAlbum(fromTrack = null) {
+    const context = modal.querySelector('[data-alb-context]');
+    const n = fromTrack?.buy?.albumTrack || null;
+    albList.querySelectorAll('li').forEach((li) => li.classList.toggle('is-marked', Number(li.dataset.n) === n));
+    if (n) {
+      const on = album.tracks.find((t) => t.n === n);
+      context.textContent = `“${on.title}” is track ${String(n).padStart(2, '0')} on the album.`;
+    }
+    context.hidden = !n;
+    // A purchase is credited to the song that led here, or to the album itself.
+    modal.querySelector('[data-alb-buy]').dataset.gumroad = fromTrack?.id || album.id;
+    show(modal);
+  }
+
   function openBuy(id) {
     const t = trackById(id) || engine.state.track;
-    if (!t) return;
-    log(EVENTS.BUY_CLICK, { trackId: t.id });
+    if (!t) return openAlbum();
     if (t.buy?.url) {
+      log(EVENTS.BUY_CLICK, { trackId: t.id });
       window.open(t.buy.url, '_blank', 'noopener');
       return;
     }
-    modal.querySelector('[data-buy-title]').textContent = t.title;
-    modal.querySelector('[data-buy-art]').src = t.art;
-    const apple = modal.querySelector('[data-buy-apple]');
-    apple.href = t.apple;
-    apple.dataset.track = t.id;
-    show(modal);
+    openAlbum(t.buy?.albumTrack ? t : null);
   }
 
   /* ───────── Input ───────── */
 
   document.addEventListener('click', (e) => {
-    const el = e.target.closest('[data-play], [data-pl-action], [data-buy], [data-lyrics], [data-close], [data-lyr-lines] li');
+    // Checkout links navigate as normal links; they are only counted on the way out.
+    const out = e.target.closest('a[data-gumroad]');
+    if (out) {
+      log(EVENTS.BUY_CLICK, { trackId: out.dataset.gumroad || album.id });
+      return;
+    }
+
+    const el = e.target.closest('[data-play], [data-pl-action], [data-buy], [data-album], [data-lyrics], [data-close], [data-lyr-lines] li');
     if (!el) return;
 
     if (el.matches('[data-close]')) {
       hide(openOverlay);
+    } else if (el.matches('[data-album]')) {
+      e.preventDefault();
+      openAlbum();
     } else if (el.matches('[data-buy]')) {
       e.preventDefault();
       e.stopPropagation();

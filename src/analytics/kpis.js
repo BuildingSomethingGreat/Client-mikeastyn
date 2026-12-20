@@ -38,7 +38,7 @@ const change = (now, before) => (before ? (now - before) / before : null);
  * @param {number} input.days        window length
  * @param {Array}  input.tracks      catalogue (for names and artwork)
  */
-export function buildDashboard({ trackDaily, siteDaily, days, tracks, today = new Date() }) {
+export function buildDashboard({ trackDaily, siteDaily, days, tracks, album = null, today = new Date() }) {
   const start = dayKey(daysAgo(days - 1, today));
   const inWindow = (r) => r.day >= start;
 
@@ -72,10 +72,20 @@ export function buildDashboard({ trackDaily, siteDaily, days, tracks, today = ne
     })
     .sort((a, b) => b.plays - a.plays);
 
-  return { days, totals: cur, previous: prev, deltas, series, songs, insights: insights(cur, songs, days) };
+  // Checkout clicks made from the album itself, not from a song.
+  const albumRow = album
+    ? {
+        id: album.id,
+        title: album.title,
+        art: album.art,
+        buyClicks: trackDaily.filter((r) => inWindow(r) && r.track_id === album.id).reduce((n, r) => n + (Number(r.buy_clicks) || 0), 0),
+      }
+    : null;
+
+  return { days, totals: cur, previous: prev, deltas, series, songs, album: albumRow, insights: insights(cur, songs, days, albumRow) };
 }
 
-function insights(t, songs, days) {
+function insights(t, songs, days, albumRow) {
   if (!t.plays) return [];
   const out = [];
   const top = songs[0];
@@ -88,13 +98,15 @@ function insights(t, songs, days) {
       t.avgListen,
     )} seconds on average.`,
   );
-  const wanted = songs.filter((s) => s.canBuy && s.buyClicks).sort((a, b) => b.buyClicks - a.buyClicks)[0];
-  if (wanted) {
+  if (t.buyClicks) {
+    const wanted = songs.filter((s) => s.canBuy && s.buyClicks).sort((a, b) => b.buyClicks - a.buyClicks)[0];
+    const direct = albumRow?.buyClicks || 0;
+    const lead = wanted && wanted.buyClicks > direct ? `“${wanted.title}” led the most people there` : 'most came straight from the album section';
     out.push(
-      `“${wanted.title}” drew ${wanted.buyClicks.toLocaleString()} Buy clicks in the last ${days} days. That is the clearest signal of what to sell first.`,
+      `${t.buyClicks.toLocaleString()} clicks through to the album checkout on Gumroad in the last ${days} days, and ${lead}.`,
     );
-  } else if (t.buyClicks === 0) {
-    out.push('Nobody has tapped Buy yet. Once the store link is live this is the number to watch.');
+  } else {
+    out.push('Nobody has gone to the album checkout yet. This is the number to watch.');
   }
   return out;
 }

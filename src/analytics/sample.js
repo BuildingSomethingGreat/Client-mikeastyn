@@ -45,6 +45,18 @@ export function sampleData({ days, tracks, today = new Date() }) {
         lyrics_opens: Math.round(plays * (0.1 + rand() * 0.08)),
       });
     });
+    // Checkout clicks from the album section itself.
+    trackDaily.push({
+      day,
+      track_id: 'album:i-know-who-i-am',
+      plays: 0,
+      listeners: 0,
+      completes: 0,
+      listen_seconds: 0,
+      skips: 0,
+      buy_clicks: Math.round(base * (0.06 + rand() * 0.06)),
+      lyrics_opens: 0,
+    });
     siteDaily.push({
       day,
       visitors: Math.round(visitors * 1.6),

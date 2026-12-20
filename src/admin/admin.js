@@ -11,7 +11,7 @@ import { LIMITS, clamp, dayKey, daysAgo } from '../analytics/config.js';
 import { store } from '../analytics/track.js';
 import { buildDashboard } from '../analytics/kpis.js';
 import { sampleData } from '../analytics/sample.js';
-import { tracks, trackById } from '../data/tracks.js';
+import { tracks, album, trackById } from '../data/tracks.js';
 
 const $ = (s) => document.querySelector(s);
 const root = document.documentElement;
@@ -110,7 +110,7 @@ const TILES = [
   { key: 'listeners', label: 'Listeners', help: 'People who played a song, counted per song per day', fmt: num },
   { key: 'avgListen', label: 'Average listen', help: 'How long a play lasts', fmt: secs },
   { key: 'finishRate', label: 'Finished the preview', help: 'Plays that ran to the end', fmt: pct },
-  { key: 'buyClicks', label: 'Buy clicks', help: 'Taps on a Buy now button', fmt: num },
+  { key: 'buyClicks', label: 'Album checkouts', help: 'Clicks through to the Gumroad checkout', fmt: num },
   { key: 'lyricsOpens', label: 'Lyrics opened', help: 'Times the lyrics view was opened', fmt: num },
 ];
 
@@ -263,7 +263,7 @@ function renderSongs(model) {
 
   const table = el('table', 'songs__table');
   const head = el('tr');
-  ['Song', 'Plays', 'Listeners', 'Finished', 'Avg. listen', 'Buy clicks'].forEach((h, i) => head.append(el('th', i ? 'n' : '', h)));
+  ['Song', 'Plays', 'Listeners', 'Finished', 'Avg. listen', 'To checkout'].forEach((h, i) => head.append(el('th', i ? 'n' : '', h)));
   table.append(head);
 
   model.songs.forEach((sg) => {
@@ -291,10 +291,27 @@ function renderSongs(model) {
       el('td', 'n', num(sg.listeners)),
       el('td', 'n', sg.plays ? pct(sg.finishRate) : '–'),
       el('td', 'n', sg.plays ? secs(sg.avgListen) : '–'),
-      el('td', 'n', sg.canBuy ? num(sg.buyClicks) : 'Not for sale'),
+      el('td', 'n', sg.canBuy ? num(sg.buyClicks) : 'Not on album'),
     );
     table.append(tr);
   });
+
+  // Checkouts that started from the album itself rather than from a song.
+  if (model.album) {
+    const tr = el('tr', 'songs__album');
+    const name = el('td', 'songs__name');
+    const img = el('img');
+    img.src = model.album.art;
+    img.alt = '';
+    img.width = 40;
+    img.height = 40;
+    img.loading = 'lazy';
+    const text = el('div');
+    text.append(el('strong', '', model.album.title), el('span', '', 'Album, bought directly'));
+    name.append(img, text);
+    tr.append(name, el('td', 'n', '–'), el('td', 'n', '–'), el('td', 'n', '–'), el('td', 'n', '–'), el('td', 'n', num(model.album.buyClicks)));
+    table.append(tr);
+  }
   wrap.append(table);
 }
 
@@ -313,7 +330,7 @@ const PHRASE = {
   play_complete: 'Finished',
   listen: 'Listened to',
   skip: 'Skipped',
-  buy_click: 'Tapped Buy on',
+  buy_click: 'Went to checkout from',
   lyrics_open: 'Opened lyrics for',
   outbound_click: 'Left for a streaming app from',
 };
@@ -330,7 +347,7 @@ function renderFeed(rows) {
   }
   shown.forEach((e) => {
     const li = el('li');
-    const song = e.track_id ? trackById(e.track_id)?.title : null;
+    const song = e.track_id === album.id ? `${album.title} (album)` : e.track_id ? trackById(e.track_id)?.title : null;
     const what = el('span', 'feed__what');
     what.append(PHRASE[e.name] || e.name);
     if (song) what.append(' ', el('strong', '', song));
@@ -340,7 +357,7 @@ function renderFeed(rows) {
 }
 
 function render(result) {
-  const model = buildDashboard({ ...result.rows, days: result.days, tracks });
+  const model = buildDashboard({ ...result.rows, days: result.days, tracks, album });
   lastModel = model;
 
   const local = store.id === 'local';

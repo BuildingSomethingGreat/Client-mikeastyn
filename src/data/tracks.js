@@ -2,10 +2,46 @@
 // the lyrics view and analytics need hangs off the track `id`.
 //
 // To add full-length audio later, set `src` to the full file and `previewLength` to null.
-// To switch a Buy button on, set `buy.url` to the product link.
+// Buying: a song with `buy.albumTrack` opens the album sheet with that track marked;
+// a song with its own `buy.url` goes straight to that product instead.
 // To add lyrics, fill `lyrics.lines` with { t: seconds, text } and set `lyrics.synced: true`.
 
 export const ARTIST = 'Mike Astyn';
+
+// The album, sold as a download on Gumroad. Track list as Apple Music lists it.
+export const album = {
+  id: 'album:i-know-who-i-am', // analytics key for purchases made from the album itself
+  title: 'I Know Who I Am',
+  artist: 'Mike Astyn',
+  year: 2026,
+  art: '/art/i-know-who-i-am.webp',
+  artLarge: '/art/i-know-who-i-am-lg.webp',
+  price: '$10',
+  priceValue: 10,
+  currency: 'USD',
+  format: 'WAV download',
+  buyUrl: 'https://mikeastyn.gumroad.com/l/yzmclb?layout=profile',
+  apple: 'https://music.apple.com/us/album/i-know-who-i-am/6849417918',
+  streamingDate: '2027-01-19',
+  streamingLabel: '01.19.27',
+  description:
+    'I Know Who I Am is a powerful journey of faith, identity, healing, and personal transformation. Blending contemporary gospel, soul, and urban influences, this album encourages listeners to embrace who God created them to be, overcome life’s challenges, and walk confidently in their purpose. It’s more than music—it’s a declaration of identity, freedom, and faith.',
+  tracks: [
+    { n: 1, title: 'Intro', feat: 'Kendall McDowell' },
+    { n: 2, title: 'Yes' },
+    { n: 3, title: 'Not Going Back' },
+    { n: 4, title: 'Not Going Back (Reprise)' },
+    { n: 5, title: 'Til I Die' },
+    { n: 6, title: 'Made It', feat: 'Laura Wilson' },
+    { n: 7, title: 'Made A Way (Chant)' },
+    { n: 8, title: 'Brokenness', feat: 'Jelina Sheppard' },
+    { n: 9, title: 'Heart Moment' },
+    { n: 10, title: 'Thank You Lord', feat: 'Whitney Baize Halsey' },
+    { n: 11, title: 'Thank You Lord (Reprise)', feat: 'Whitney Baize Halsey, Alston Milton & Owen Forbes' },
+    { n: 12, title: 'Thank You Praise', feat: 'Korey Mickie' },
+    { n: 13, title: 'Get Back Up', feat: 'Korey Mickie' },
+  ],
+};
 
 export const tracks = [
   {
@@ -19,7 +55,7 @@ export const tracks = [
     previewLength: 30,
     fullLength: 275,
     apple: 'https://music.apple.com/us/album/not-going-back-live-single/1789263157',
-    buy: { available: true, url: null },
+    buy: { available: true, albumTrack: 3 }, // the studio version is track 03 on the album
     lyrics: null,
   },
   {
@@ -34,7 +70,7 @@ export const tracks = [
     previewLength: 30,
     fullLength: 207,
     apple: 'https://music.apple.com/us/album/silent-night-feat-mike-astyn-single/1787943462',
-    buy: { available: false, url: null },
+    buy: { available: false },
     // Traditional words (Joseph Mohr, English by J. F. Young, 1859; public domain).
     // Not timed to this recording, so the view paces them evenly.
     lyrics: {
@@ -62,7 +98,7 @@ export const tracks = [
     previewLength: 30,
     fullLength: 301,
     apple: 'https://music.apple.com/us/album/here-i-am-feat-mike-astyn/1519578905?i=1519579082',
-    buy: { available: false, url: null },
+    buy: { available: false },
     lyrics: null,
   },
   {
@@ -76,7 +112,7 @@ export const tracks = [
     previewLength: 30,
     fullLength: 298,
     apple: 'https://music.apple.com/us/album/til-i-die-single/1451817223',
-    buy: { available: true, url: null },
+    buy: { available: true, albumTrack: 5 },
     lyrics: null,
   },
 ];

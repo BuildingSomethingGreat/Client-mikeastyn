@@ -474,6 +474,130 @@ html[data-mode='light'] .hero__glow {
   color: var(--ink-2);
 }
 
+/* ───────── Album ───────── */
+
+.album {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  align-items: center;
+  gap: var(--gut);
+  padding: 0 var(--gut) var(--sec);
+}
+
+.album__cover {
+  grid-column: 7 / -1;
+  grid-row: 1;
+}
+
+.album__frame {
+  overflow: hidden;
+  aspect-ratio: 1;
+  box-shadow: 0 50px 120px -50px rgba(0, 0, 0, 0.9);
+}
+
+.album__frame img {
+  width: 100%;
+  height: 106%;
+  margin-top: -3%;
+  object-fit: cover;
+}
+
+.album__copy {
+  grid-column: 1 / span 5;
+  grid-row: 1;
+  display: grid;
+  gap: clamp(16px, 1.8vw, 24px);
+  justify-items: start;
+}
+
+.album__title {
+  font-family: var(--font-display);
+  font-stretch: 125%;
+  font-variation-settings: 'wdth' 125;
+  font-weight: 800;
+  font-size: clamp(44px, 5vw, 92px);
+  line-height: 0.86;
+  letter-spacing: -0.05em;
+  text-transform: uppercase;
+}
+
+.album__text {
+  max-width: 44ch;
+  font-size: clamp(15px, 1.15vw, 17px);
+  line-height: 1.6;
+  color: var(--ink-2);
+}
+
+.album__facts {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  gap: 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.album__facts div {
+  padding: 12px 28px 12px 0;
+}
+
+.album__facts div + div {
+  padding-left: 22px;
+  border-left: 1px solid var(--line);
+}
+
+.album__facts dt {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.album__facts dd {
+  margin-top: 6px;
+  font-family: var(--font-display);
+  font-stretch: 112%;
+  font-variation-settings: 'wdth' 112;
+  font-weight: 700;
+  font-size: clamp(18px, 1.6vw, 24px);
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.album__cta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px 24px;
+  margin-top: 6px;
+}
+
+.album__cta .cta {
+  gap: 16px;
+  padding: 17px 16px 17px 20px;
+}
+
+.album__price {
+  margin-left: 18px;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+.album__fine {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+button.ulink {
+  cursor: pointer;
+}
+
 /* ───────── Music index ───────── */
 
 .music {
@@ -1112,6 +1236,30 @@ html[data-mode='light'] .foot__glow {
 /* ───────── Responsive ───────── */
 
 @media (max-width: 900px) {
+  .album {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+
+  .album__cover,
+  .album__copy {
+    grid-column: 1;
+    grid-row: auto;
+  }
+
+  .album__facts {
+    width: 100%;
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .album__facts div {
+    padding-right: 10px;
+  }
+
+  .album__facts div + div {
+    padding-left: 12px;
+  }
+
   .nav__links {
     top: auto;
     bottom: 14px;

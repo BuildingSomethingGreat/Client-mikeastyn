@@ -3,3 +3,10 @@
 /noir/*       /   301
 /music        /music/   301
 /admin        /admin/   301
+
+# Pages from the previous mikeastyn.com (WordPress), so old links and search results still land.
+/about/       /#about     301
+/book-now/    /#booking   301
+/schedule/    /#event     301
+/media/       /#gallery   301
+/the-goods/   /music/     301

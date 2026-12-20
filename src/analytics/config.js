@@ -5,7 +5,7 @@ export const LIMITS = Object.freeze({
   // Reads (admin dashboard)
   DEFAULT_DAYS: 30, // window shown on first load
   MAX_DAYS: 90, // longest window the dashboard can show
-  MAX_ROLLUP_ROWS: 800, // daily summary rows per load (current + previous period, all songs)
+  MAX_ROLLUP_ROWS: 1200, // daily summary rows per load: (songs + album) × 2 × MAX_DAYS, with room for a song or two
   MAX_RECENT_EVENTS: 25, // raw events per load, for the activity feed only
   CACHE_TTL_MS: 5 * 60_000, // a dashboard load is reused for five minutes
   REFRESH_COOLDOWN_MS: 30_000, // minimum gap between manual refreshes
