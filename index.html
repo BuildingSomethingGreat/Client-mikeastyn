@@ -64,13 +64,23 @@
             "genre": ["Gospel", "Christian"],
             "description": "A journey of faith, identity, healing and personal transformation, blending contemporary gospel, soul and urban influences.",
             "sameAs": ["https://music.apple.com/us/album/i-know-who-i-am/6849417918"],
-            "offers": {
-              "@type": "Offer",
-              "url": "https://mikeastyn.gumroad.com/l/yzmclb",
-              "price": "10.00",
-              "priceCurrency": "USD",
-              "availability": "https://schema.org/InStock"
-            }
+            "offers": [
+              {
+                "@type": "Offer",
+                "url": "https://mikeastyn.gumroad.com/l/yzmclb",
+                "price": "10.00",
+                "priceCurrency": "USD",
+                "availability": "https://schema.org/InStock"
+              },
+              {
+                "@type": "Offer",
+                "url": "https://music.apple.com/us/album/i-know-who-i-am/6849417918",
+                "price": "10.99",
+                "priceCurrency": "USD",
+                "availability": "https://schema.org/PreOrder",
+                "availabilityStarts": "2027-01-19"
+              }
+            ]
           }
         ]
       }
@@ -201,10 +211,12 @@
             <a class="cta" href="https://mikeastyn.gumroad.com/l/yzmclb?layout=profile" target="_blank" rel="noopener" data-gumroad>
               <span>Buy the album</span><b class="album__price">$10</b><i class="ico ico--ne" aria-hidden="true"></i>
             </a>
+            <a class="cta cta--ghost" href="https://music.apple.com/us/album/i-know-who-i-am/6849417918" target="_blank" rel="noopener" data-preorder>
+              <span data-preorder-label>Pre-order on iTunes</span><b class="album__price" data-preorder-price>$10.99</b><i class="ico ico--ne" aria-hidden="true"></i>
+            </a>
             <button class="ulink" type="button" data-album>Track list</button>
-            <a class="ulink" href="https://music.apple.com/us/album/i-know-who-i-am/6849417918" target="_blank" rel="noopener">Apple Music <i class="ico ico--ne" aria-hidden="true"></i></a>
           </div>
-          <p class="album__fine" data-reveal="fade">WAV download · Secure checkout by Gumroad</p>
+          <p class="album__fine" data-reveal="fade">Gumroad: WAV download, available now · <span data-preorder-fine>iTunes: pre-order, arrives 01.19.27</span></p>
         </div>
       </section>
 

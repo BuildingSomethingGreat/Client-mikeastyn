@@ -22,6 +22,8 @@ export const album = {
   format: 'WAV download',
   buyUrl: 'https://mikeastyn.gumroad.com/l/yzmclb?layout=profile',
   apple: 'https://music.apple.com/us/album/i-know-who-i-am/6849417918',
+  // iTunes pre-order, as Apple lists it. On release day the site relabels these links itself.
+  preorder: { price: '$10.99', url: 'https://music.apple.com/us/album/i-know-who-i-am/6849417918' },
   streamingDate: '2027-01-19',
   streamingLabel: '01.19.27',
   description:

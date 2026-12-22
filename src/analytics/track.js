@@ -85,8 +85,14 @@ export function initAnalytics() {
   document.addEventListener('click', (e) => {
     const a = e.target.closest?.('a[href]');
     if (!a) return;
-    const to = a.href.includes('music.apple.com') ? 'apple' : a.href.includes('youtube.com') ? 'youtube' : null;
-    if (to) track(EVENTS.OUTBOUND, { trackId: a.dataset.track || null, meta: { to } });
+    const to = a.hasAttribute('data-preorder')
+      ? 'itunes_preorder'
+      : a.href.includes('music.apple.com')
+        ? 'apple'
+        : a.href.includes('youtube.com')
+          ? 'youtube'
+          : null;
+    if (to) track(EVENTS.OUTBOUND, { trackId: a.dataset.track || (to === 'itunes_preorder' ? 'album:i-know-who-i-am' : null), meta: { to } });
   });
 }
 

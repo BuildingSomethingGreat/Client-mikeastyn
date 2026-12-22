@@ -102,12 +102,12 @@ const SHELL = `
           <span>Buy the album</span><b data-alb-price></b><i class="ico ico--ne" aria-hidden="true"></i>
         </a>
         <p class="alb__fine"><span data-alb-format></span> · Secure checkout by <b class="alb__gum">gumroad</b></p>
+        <a class="cta cta--ghost alb__cta" data-alb-preorder data-preorder target="_blank" rel="noopener">
+          <span data-preorder-label>Pre-order on iTunes</span><b data-preorder-price></b><i class="ico ico--ne" aria-hidden="true"></i>
+        </a>
       </div>
       <ol class="alb__list" data-alb-list></ol>
-      <p class="alb__more">
-        <a class="ulink" data-alb-apple target="_blank" rel="noopener">Apple Music <i class="ico ico--ne" aria-hidden="true"></i></a>
-        <span data-alb-stream></span>
-      </p>
+      <p class="alb__more"><span data-alb-stream></span></p>
     </div>
   </div>
 </div>`;
@@ -129,7 +129,16 @@ export function mountShell({ lenis } = {}) {
 
   let slots = {};
   const all = (sel) => [...document.querySelectorAll(sel)];
+  // Pre-order links become plain Apple links once the album is out (midnight Pacific).
+  function settlePreorder() {
+    if (Date.now() < new Date(`${album.streamingDate}T08:00:00Z`).getTime()) return;
+    document.querySelectorAll('[data-preorder-label]').forEach((n) => (n.textContent = 'Get it on iTunes'));
+    document.querySelectorAll('[data-preorder-price]').forEach((n) => (n.hidden = true));
+    document.querySelectorAll('[data-preorder-fine]').forEach((n) => (n.textContent = 'Also on iTunes and Apple Music'));
+  }
+
   function refresh() {
+    settlePreorder();
     slots = {
       title: all('[data-pl-title]'),
       artist: all('[data-pl-artist]'),
@@ -348,8 +357,9 @@ export function mountShell({ lenis } = {}) {
   modal.querySelector('[data-alb-price]').textContent = album.price;
   modal.querySelector('[data-alb-format]').textContent = album.format;
   modal.querySelector('[data-alb-buy]').href = album.buyUrl;
-  modal.querySelector('[data-alb-apple]').href = album.apple;
-  modal.querySelector('[data-alb-stream]').textContent = `Streaming everywhere ${album.streamingLabel}`;
+  modal.querySelector('[data-alb-preorder]').href = album.preorder.url;
+  modal.querySelector('[data-alb-preorder] [data-preorder-price]').textContent = album.preorder.price;
+  modal.querySelector('[data-alb-stream]').textContent = `Out on iTunes, Apple Music and streaming ${album.streamingLabel}`;
   album.tracks.forEach((t) => {
     const li = document.createElement('li');
     li.dataset.n = String(t.n);
