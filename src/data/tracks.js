@@ -21,6 +21,9 @@ export const album = {
   currency: 'USD',
   format: 'WAV download',
   buyUrl: 'https://mikeastyn.gumroad.com/l/yzmclb?layout=profile',
+  // The Gumroad buttons stay locked, with a countdown, until this moment. No time zone on
+  // purpose: each visitor unlocks at their own local midnight, matching the 01.01.27 countdown.
+  unlockAt: '2027-01-01T00:00:00',
   apple: 'https://music.apple.com/us/album/i-know-who-i-am/6849417918',
   // iTunes pre-order, as Apple lists it. On release day the site relabels these links itself.
   preorder: { price: '$10.99', url: 'https://music.apple.com/us/album/i-know-who-i-am/6849417918' },

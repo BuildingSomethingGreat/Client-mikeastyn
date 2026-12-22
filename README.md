@@ -36,6 +36,8 @@ Set `VITE_SITE_URL` (or rely on Netlify's `URL`) at build time. It fills the can
 
 **The album and Buy buttons:** the album *I Know Who I Am* is sold on Gumroad. Its details (price, link, track list, cover) live in `album` in `src/data/tracks.js`. A song with `buy.albumTrack` shows a Buy now button that opens the album sheet with that track marked; a song with its own `buy.url` goes straight to that product; `buy.available: false` hides the button. Every click through to the checkout is counted as an album checkout on `/admin/`.
 
+**Album sale lock:** every Gumroad button stays locked, showing a live countdown, until `album.unlockAt` (`2027-01-01T00:00:00`, each visitor's local midnight). At that second the buttons open in place, with no reload needed (`src/player/unlock.js`). To unlock early or move the date, change `unlockAt` and redeploy. This only affects the website: the Gumroad product itself is still buyable by anyone with its direct link unless it is scheduled or unpublished on Gumroad.
+
 **Add lyrics:** fill the track's `lyrics`:
 
 ```js

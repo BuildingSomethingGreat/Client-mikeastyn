@@ -453,8 +453,13 @@ html.is-audio-playing .np__art img {
   .alc__act {
     grid-column: 1 / -1;
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    justify-content: space-between;
+    gap: 12px 20px;
+  }
+
+  .alc__act > * {
+    white-space: nowrap;
   }
 
   .mp {

@@ -9,12 +9,14 @@
 //   data-pl-title|artist|credit|time|left|art|progress|volume   live slots
 //   data-buy[="id"]            Buy now: the album sheet with that song marked (or the song's own store link)
 //   data-album                 open the album sheet
-//   data-gumroad[="id"]        a real link to the Gumroad checkout; counted as a buy click
+//   data-gumroad[="id"]        a real link to the Gumroad checkout; counted as a buy click.
+//                              Locked with a countdown until the album goes on sale (see unlock.js)
 //   data-lyrics                open the lyrics view
 
 import * as engine from './engine.js';
 import { tracks, album, trackById, byline, fmtTime } from '../data/tracks.js';
 import { track as log, EVENTS } from '../analytics/track.js';
+import { startUnlock } from './unlock.js';
 
 const icon = (d, extra = '') => `<svg viewBox="0 0 24 24" aria-hidden="true" ${extra}>${d}</svg>`;
 
@@ -98,10 +100,10 @@ const SHELL = `
       <p class="alb__by" data-alb-by></p>
       <p class="alb__context" data-alb-context hidden></p>
       <div class="alb__buy">
-        <a class="cta alb__cta" data-alb-buy data-gumroad target="_blank" rel="noopener">
-          <span>Buy the album</span><b data-alb-price></b><i class="ico ico--ne" aria-hidden="true"></i>
+        <a class="cta alb__cta buy" data-alb-buy data-gumroad target="_blank" rel="noopener">
+          <span class="buy__label">Buy the album</span><span class="buy__count" data-unlock-count></span><b class="buy__price" data-alb-price></b><i class="ico ico--ne" aria-hidden="true"></i>
         </a>
-        <p class="alb__fine"><span data-alb-format></span> · Secure checkout by <b class="alb__gum">gumroad</b></p>
+        <p class="alb__fine"><span data-lock-text data-locked="On sale 01.01.27 at midnight" data-unlocked="WAV download">On sale 01.01.27 at midnight</span> · Secure checkout by <b class="alb__gum">gumroad</b></p>
         <a class="cta cta--ghost alb__cta" data-alb-preorder data-preorder target="_blank" rel="noopener">
           <span data-preorder-label>Pre-order on iTunes</span><b data-preorder-price></b><i class="ico ico--ne" aria-hidden="true"></i>
         </a>
@@ -139,6 +141,7 @@ export function mountShell({ lenis } = {}) {
 
   function refresh() {
     settlePreorder();
+    paintLock?.();
     slots = {
       title: all('[data-pl-title]'),
       artist: all('[data-pl-artist]'),
@@ -355,8 +358,6 @@ export function mountShell({ lenis } = {}) {
   modal.querySelector('[data-alb-title]').textContent = album.title;
   modal.querySelector('[data-alb-by]').textContent = `${album.artist} · ${album.tracks.length} songs · ${album.year}`;
   modal.querySelector('[data-alb-price]').textContent = album.price;
-  modal.querySelector('[data-alb-format]').textContent = album.format;
-  modal.querySelector('[data-alb-buy]').href = album.buyUrl;
   modal.querySelector('[data-alb-preorder]').href = album.preorder.url;
   modal.querySelector('[data-alb-preorder] [data-preorder-price]').textContent = album.preorder.price;
   modal.querySelector('[data-alb-stream]').textContent = `Out on iTunes, Apple Music and streaming ${album.streamingLabel}`;
@@ -505,6 +506,9 @@ export function mountShell({ lenis } = {}) {
     activeLine = -1;
     if (!lyr.hidden) followLyrics(engine.state.time, engine.state.duration);
   });
+
+  // Gumroad stays locked until the album goes on sale; this re-checks every second.
+  const paintLock = startUnlock();
 
   refresh();
   engine.subscribe(render);
