@@ -1,0 +1,253 @@
+/* Phone menu (900px and below). The panel is always the dark room, like the lyrics view. */
+
+.menu-btn,
+.menu {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  /* The old bottom strip and top-right links move into the menu. */
+  .nav__links,
+  .nav__side {
+    display: none !important;
+  }
+
+  .menu-btn {
+    position: fixed;
+    z-index: 61;
+    top: calc(var(--gut) - 13px);
+    right: calc(var(--gut) - 10px);
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    height: 44px;
+    padding: 0 10px;
+    mix-blend-mode: difference;
+    color: #fff;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    line-height: 1;
+    transition: translate 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* Like the rest of the bar it slides away while reading down and returns on the way back up. */
+  html.nav-hidden .menu-btn {
+    translate: 0 -220%;
+  }
+
+  .menu-btn__lines {
+    display: grid;
+    gap: 5px;
+    width: 22px;
+  }
+
+  .menu-btn__lines i {
+    display: block;
+    height: 1.5px;
+    background: currentColor;
+    transition: translate 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .menu-btn__lines i:last-child {
+    width: 14px;
+    justify-self: end;
+  }
+
+  .menu {
+    --ink: #f4f3f0;
+    --ink-2: rgba(244, 243, 240, 0.6);
+    --ink-3: rgba(244, 243, 240, 0.32);
+    --line: rgba(244, 243, 240, 0.14);
+    --bg: #060606;
+    position: fixed;
+    inset: 0;
+    z-index: 95; /* above the mini player, below the lyrics view and album sheet */
+    display: flex;
+    flex-direction: column;
+    background: #060606;
+    color: var(--ink);
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    isolation: isolate;
+  }
+
+  .menu[hidden] {
+    display: none;
+  }
+
+  .menu__glow {
+    position: fixed;
+    z-index: -1;
+    inset: 0;
+    background: radial-gradient(120vw 90svh at 100% 100%, rgba(232, 24, 30, 0.7), rgba(160, 10, 16, 0.36) 40%, rgba(80, 4, 8, 0.12) 68%, transparent 85%);
+    pointer-events: none;
+  }
+
+  .menu__top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    min-height: 44px;
+    margin: calc(var(--gut) - 13px) calc(var(--gut) - 10px) 0 var(--gut);
+  }
+
+  .menu__brand {
+    font-family: var(--font-display);
+    font-stretch: 125%;
+    font-variation-settings: 'wdth' 125;
+    font-weight: 800;
+    font-size: 17px;
+    letter-spacing: -0.03em;
+    text-transform: uppercase;
+    line-height: 1;
+  }
+
+  .menu__close {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    height: 44px;
+    padding: 0 10px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .menu__x {
+    position: relative;
+    width: 18px;
+    height: 18px;
+  }
+
+  .menu__x i {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: 1.5px;
+    background: currentColor;
+    rotate: 45deg;
+  }
+
+  .menu__x i:last-child {
+    rotate: -45deg;
+  }
+
+  .menu > nav {
+    flex: 1;
+    display: flex;
+  }
+
+  .menu__list {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: clamp(16px, 4svh, 40px) var(--gut);
+  }
+
+  .menu__link {
+    display: grid;
+    grid-template-columns: 30px 1fr;
+    align-items: baseline;
+    column-gap: 10px;
+    padding: clamp(4px, 1svh, 9px) 0;
+  }
+
+  .menu__n {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ink-3);
+    font-variant-numeric: tabular-nums;
+    transition: color 0.3s;
+  }
+
+  .menu__mask {
+    display: block;
+    overflow: hidden;
+    padding: 0.06em 0 0.04em;
+    margin: -0.06em 0 -0.04em;
+  }
+
+  .menu__label {
+    display: inline-block;
+    font-family: var(--font-display);
+    font-stretch: 125%;
+    font-variation-settings: 'wdth' 125;
+    font-weight: 800;
+    font-size: clamp(38px, 11.6vw, 62px);
+    line-height: 0.9;
+    letter-spacing: -0.045em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    transition: color 0.3s, translate 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .menu__label .ico {
+    width: 0.32em;
+    height: 0.32em;
+    vertical-align: 0.42em;
+  }
+
+  .menu__note {
+    grid-column: 2;
+    margin-top: 6px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-2);
+  }
+
+  .menu__link[aria-current] .menu__n,
+  .menu__link[aria-current] .menu__label {
+    color: var(--red);
+  }
+
+  .menu__link:active .menu__label {
+    translate: 6px 0;
+    color: var(--red);
+  }
+
+  @media (hover: hover) {
+    .menu__link:hover .menu__label {
+      translate: 8px 0;
+      color: var(--red);
+    }
+  }
+
+  .menu__foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px 22px;
+    padding: 18px var(--gut) calc(var(--gut) + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--line);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .menu__foot .mode {
+    margin-right: auto;
+  }
+
+  .menu__foot .ulink .ico {
+    width: 9px;
+    height: 9px;
+    margin-left: 2px;
+    vertical-align: 0;
+  }
+
+  /* Short phones: tighter rows so all seven fit without scrolling where possible. */
+  @media (max-height: 700px) {
+    .menu__label {
+      font-size: clamp(32px, 9.6vw, 48px);
+    }
+  }
+}

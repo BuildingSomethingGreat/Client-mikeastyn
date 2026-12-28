@@ -9,6 +9,7 @@ import './site/site.css';
 import './site/gallery.css';
 import './site/music.css';
 import './player/player.css';
+import './site/menu.css';
 
 import {
   gsap,
@@ -23,6 +24,7 @@ import {
 } from './shared/core.js';
 import { initAnalytics, pageView } from './analytics/track.js';
 import { mountShell } from './player/shell.js';
+import { buildMenu } from './site/menu.js';
 import { home } from './pages/home.js';
 import { music } from './pages/music.js';
 
@@ -33,11 +35,13 @@ const norm = (p) => (p === '/music' ? '/music/' : p.replace(/index\.html$/, ''))
 const root = document.documentElement;
 const $ = (s) => document.querySelector(s);
 
+const menu = buildMenu(); // before initMode, so its colour switch is wired with the others
 initMode();
 initAnalytics();
 const lenis = initScroll();
 lenis?.stop();
 const shell = mountShell({ lenis });
+menu.init({ lenis });
 
 document.body.insertAdjacentHTML('beforeend', '<div class="wipe" data-wipe aria-hidden="true"></div>');
 const wipe = $('[data-wipe]');
