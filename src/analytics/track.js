@@ -81,7 +81,7 @@ export function initAnalytics() {
   });
   window.addEventListener('pagehide', flush);
 
-  // Outbound listening links are a KPI of their own.
+  // Outbound links (listening, pre-order, merch shop) are KPIs of their own.
   document.addEventListener('click', (e) => {
     const a = e.target.closest?.('a[href]');
     if (!a) return;
@@ -91,7 +91,9 @@ export function initAnalytics() {
         ? 'apple'
         : a.href.includes('youtube.com')
           ? 'youtube'
-          : null;
+          : a.href.includes('wemakeshirts.net')
+            ? 'shop'
+            : null;
     if (to) track(EVENTS.OUTBOUND, { trackId: a.dataset.track || (to === 'itunes_preorder' ? 'album:i-know-who-i-am' : null), meta: { to } });
   });
 }
